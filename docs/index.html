@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Matcher for OnlineJobs.ph</title>
+<meta name="description" content="Upload your resume and see new OnlineJobs.ph postings that match your skills, with help writing each cover letter. Free, private, no sign-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:#4fb3e8;--ink:light-dark(#10223a,#e8eef5);--bg:light-dark(#ffffff,#0b1726);--card:light-dark(#ffffff,#12233a);--line:light-dark(#d5dde6,#24395a);--muted:light-dark(#516073,#9fb0c4);--acc:#ff7a1a;--blue:light-dark(#0b6fb0,#6cc4f2);--ok:light-dark(#dafbe1,#123a26);--okt:light-dark(#1a7f37,#7ee2a0);--part:light-dark(#fff8c5,#3a3212);--partt:light-dark(#7d4e00,#f2cc60);--miss:light-dark(#ffebe9,#4a1c1c);--misst:light-dark(#a40e26,#ffb4b4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sky);color:#10223a;padding:36px 20px 72px}
+header .in,main{max-width:760px;margin:0 auto}
+h1{font:700 clamp(30px,6vw,46px)/1.05 Outfit,sans-serif;margin:0 0 10px}
+header p{margin:0;font-size:17px;max-width:580px}
+main{padding:0 16px 40px;margin-top:-48px}
+.step,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(16,34,58,.06)}
+.step h2{font:600 18px Outfit,sans-serif;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.num{background:var(--ink);color:var(--bg);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:30px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop.over{border-color:var(--sky)}
+.drop b{color:var(--blue);font-size:17px}
+.file{display:flex;align-items:center;gap:10px;background:var(--ok);border-radius:10px;padding:12px 14px}
+.file span{flex:1;font-weight:600;overflow-wrap:anywhere}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;font:inherit;font-size:15px;padding:6px;min-height:44px}
+.skills,.hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:text}
+.chip{background:light-dark(#dff1fb,#173a57);border-radius:16px;padding:4px 4px 4px 12px;font-size:15px;display:flex;align-items:center;gap:2px}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:18px;width:30px;height:30px}
+.chips input{border:0;outline:0;flex:1;min-width:180px;font:16px Inter,sans-serif;padding:6px;background:none;color:var(--ink)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row label{flex:1;min-width:220px;font-weight:600;font-size:15px}
+select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;font:16px Inter,sans-serif;background:var(--card);color:var(--ink)}
+.go{width:100%;padding:16px;font:700 18px Outfit,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:12px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,a:focus-visible,.drop:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.err{background:var(--miss);color:var(--misst);border-radius:10px;padding:12px 14px;margin-top:10px}
+.hidden{display:none!important}
+.status{font-size:14px;color:var(--muted);text-align:center;margin:12px 0 0}
+#results{background:var(--bg);border-radius:14px;padding:8px 16px 1px;margin:0 -16px}#results h2.big{font:700 28px/1.1 Outfit,sans-serif;margin:28px 0 6px}
+.bar2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 16px;font-size:14px}
+.bar2 label{margin-left:auto;display:flex;align-items:center;gap:8px}
+.card{display:flex;gap:16px;padding:16px}
+.score{min-width:76px;text-align:center;color:var(--c)}.score b{display:block;font:700 32px Outfit,sans-serif}.score small{font-size:12px}
+.body{flex:1}.body h3{font:600 18px/1.3 Outfit,sans-serif;margin:0 0 4px}.body h3 a{color:var(--blue);text-decoration:none}
+.meta,.why{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:12px;margin:0 4px 4px 0}
+.ok{background:var(--ok);color:var(--okt)}.part{background:var(--part);color:var(--partt)}.miss{background:var(--miss);color:var(--misst);text-decoration:line-through}
+.warn{background:var(--part);color:var(--partt);font-size:13px;border-radius:8px;padding:6px 10px;margin:0 0 8px}
+.cl{margin-top:8px;background:#1f883d;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+details{font-size:14px;margin-top:6px}.desc{white-space:pre-wrap;color:var(--muted)}
+.more{display:block;margin:10px auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer;min-height:44px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px;z-index:9}
+.box{background:var(--card);color:var(--ink);border-radius:14px;max-width:760px;width:100%;padding:20px 20px 24px;position:relative}
+.box h2{font:600 20px Outfit,sans-serif;margin:0 40px 4px 0}.box h3{font:600 16px Outfit,sans-serif;margin:18px 0 6px}
+.x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--muted);width:44px;height:44px}
+.must{background:var(--part);color:var(--ink);border:1px solid #eac54f;border-radius:10px;padding:10px 14px;font-size:14px}
+.must ul{margin:6px 0 0;padding-left:18px}.must li{margin:3px 0}
+.steps{font-size:14px;line-height:1.6;padding-left:20px;margin:6px 0}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px Inter,sans-serif;cursor:pointer;margin:4px 6px 4px 0;text-decoration:none;display:inline-block;min-height:44px}
+.btn.alt{background:none;color:var(--blue);border:1px solid var(--blue)}
+textarea{width:100%;min-height:300px;font:15px/1.5 Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+footer{max-width:760px;margin:0 auto;padding:10px 16px 40px;font-size:13px;color:var(--muted)}
+@media(max-width:520px){.card{flex-direction:column;gap:4px}.score{display:flex;gap:10px;align-items:baseline;text-align:start}.score b{display:inline}}
+</style></head><body>
+<header><div class="in">
+<h1>Find OnlineJobs.ph jobs that fit your resume</h1>
+<p>Add your resume and see recent postings ranked by how well they match your skills, with help writing each cover letter. Free, no sign-up, and your resume never leaves your device.</p>
+</div></header>
+<main>
+<div id="form">
+<section class="step">
+  <h2><span class="num">1</span> Your resume</h2>
+  <div id="drop" class="drop" role="button" tabindex="0"><b>Tap to choose your resume</b><br>or drag it here · PDF, Word (.docx) or text</div>
+  <div id="file" class="file hidden"><span id="fname"></span><button class="link" id="change">Change</button></div>
+  <p id="skills" class="skills"></p>
+  <div id="rerr" class="err hidden"></div>
+  <input type="file" id="picker" accept=".pdf,.docx,.txt,.md" hidden>
+</section>
+<section class="step">
+  <h2><span class="num">2</span> What jobs to look for</h2>
+  <div class="chips" id="chips"><input id="kw" placeholder="Type a job title or skill, then press Enter" aria-label="Add a search word"></div>
+  <p class="hint">Filled in from your resume. Jobs must mention at least one of these. Remove any with ×, or add your own.</p>
+</section>
+<section class="step">
+  <h2><span class="num">3</span> Options</h2>
+  <div class="row">
+    <label>Posted within
+      <select id="hours"><option value="24">Last 24 hours</option><option value="48" selected>Last 48 hours</option><option value="72">Last 3 days</option></select></label>
+  </div>
+</section>
+<button class="go" id="go" disabled>Find matching jobs</button>
+<p class="status" id="dstatus">Loading the latest postings…</p>
+</div>
+<section id="results" class="hidden">
+  <button class="link" id="back">← Change resume or search words</button>
+  <h2 class="big" id="rtitle"></h2>
+  <p class="hint" id="rsub"></p>
+  <div class="bar2"><span class="tag ok">you have it</span><span class="tag part">partly</span><span class="tag miss">missing</span>
+    <label>Minimum score <input id="min" type="range" min="0" max="100" value="35" aria-label="Minimum score"> <output id="mv">35</output></label></div>
+  <div id="list"></div>
+  <button class="more hidden" id="more">Show more</button>
+</section>
+</main>
+<footer>Your resume is read inside your browser and saved only on this device; it is never uploaded. Job postings are refreshed about every hour from public OnlineJobs.ph listings. Not affiliated with OnlineJobs.ph; always apply through OnlineJobs.ph.
+<button class="link" id="forget" style="font-size:13px;min-height:0;padding:0">Remove my resume from this device</button></footer>
+<div class="modal hidden" id="modal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mtitle"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
+
+<script>
+{
+const VOCAB = {"skills":{"Virtual Assistant":{"aliases":["virtual assistant","va","executive assistant","personal assistant","admin assistant","administrative assistant"],"title":true},"Customer Service":{"aliases":["customer service","customer support","csr","client support","help desk","helpdesk","chat support","email support"],"title":true},"Data Entry":{"aliases":["data entry","data encoding","encoder","data encoder"],"title":true},"Bookkeeping":{"aliases":["bookkeeping","bookkeeper","accounts payable","accounts receivable","reconciliation"],"title":true},"Accounting":{"aliases":["accounting","accountant","cpa","financial statements","payroll"],"title":true},"Social Media Management":{"aliases":["social media","social media manager","smm","community management","instagram","facebook ads","tiktok","linkedin"],"title":true},"Content Writing":{"aliases":["content writing","content writer","copywriting","copywriter","blog writing","article writing","ghostwriting","proofreading","editing"],"title":true},"SEO":{"aliases":["seo","search engine optimization","on-page seo","off-page seo","link building","keyword research","ahrefs","semrush"],"title":true},"Graphic Design":{"aliases":["graphic design","graphic designer","photoshop","illustrator","canva","indesign","logo design","branding"],"title":true},"Video Editing":{"aliases":["video editing","video editor","premiere pro","after effects","final cut","capcut","davinci resolve"],"title":true},"Web Development":{"aliases":["web development","web developer","frontend","front-end","backend","back-end","full stack","full-stack"],"title":true},"WordPress":{"aliases":["wordpress","elementor","woocommerce","divi"],"title":true},"Shopify":{"aliases":["shopify"],"title":true},"Amazon Seller":{"aliases":["amazon seller","amazon fba","seller central","amazon ppc","amazon va"],"title":true},"E-commerce":{"aliases":["e-commerce","ecommerce","online store","product listing","etsy","ebay"],"title":true},"Lead Generation":{"aliases":["lead generation","lead gen","prospecting","apollo","sales navigator","list building"],"title":true},"Cold Calling":{"aliases":["cold calling","cold caller","appointment setting","appointment setter","telemarketing","outbound calls","dialer"],"title":true},"Sales":{"aliases":["sales","sales representative","closer","business development","account executive"],"title":true},"Project Management":{"aliases":["project management","project manager","project coordinator","operations manager","asana","trello","clickup","monday.com","jira"],"title":true},"Email Marketing":{"aliases":["email marketing","mailchimp","klaviyo","activecampaign","convertkit","newsletter","email campaigns"],"title":true},"Digital Marketing":{"aliases":["digital marketing","online marketing","marketing specialist","google ads","ppc","meta ads","paid ads","media buying"],"title":true},"Real Estate VA":{"aliases":["real estate","realtor","property management","transaction coordinator","mls","skip tracing"],"title":true},"Medical VA":{"aliases":["medical virtual assistant","medical billing","medical coding","medical scribe","hipaa","ehr","emr","insurance verification","prior authorization"],"title":true},"Recruitment":{"aliases":["recruitment","recruiter","talent acquisition","sourcing","hr assistant","human resources","onboarding"],"title":true},"Technical Support":{"aliases":["technical support","tech support","it support","troubleshooting"],"title":true},"Software Development":{"aliases":["software developer","software engineer","programmer","developer"],"title":true},"Mobile Development":{"aliases":["mobile development","android","ios","flutter","react native","swift","kotlin"],"title":true},"Data Analysis":{"aliases":["data analysis","data analyst","power bi","tableau","looker studio","analytics","reporting dashboards"],"title":true},"Automation":{"aliases":["automation","zapier","make.com","integromat","n8n","workflow automation"],"title":true},"GoHighLevel":{"aliases":["gohighlevel","go high level","ghl"],"title":true},"Transcription":{"aliases":["transcription","transcriptionist"],"title":true},"Research":{"aliases":["research","web research","market research","online research"],"title":true},"Podcast / Audio Editing":{"aliases":["podcast","audio editing","audacity","adobe audition"],"title":true},"UI/UX Design":{"aliases":["ui/ux","ui ux","ux design","ui design","figma","adobe xd","wireframe","prototyping"],"title":true},"AI Tools":{"aliases":["chatgpt","ai tools","prompt engineering","claude","midjourney","openai","generative ai","llm"],"title":true},"Microsoft Excel":{"aliases":["excel","microsoft excel","ms excel","vlookup","pivot table","pivot tables","xlookup"]},"Google Workspace":{"aliases":["google sheets","google docs","google workspace","g suite","gsuite","google drive","google calendar"]},"Microsoft Office":{"aliases":["microsoft office","ms office","word","powerpoint","outlook","microsoft 365","office 365"]},"QuickBooks":{"aliases":["quickbooks","qbo","quickbooks online"]},"Xero":{"aliases":["xero"]},"HubSpot":{"aliases":["hubspot"]},"Salesforce":{"aliases":["salesforce"]},"CRM":{"aliases":["crm","pipedrive","zoho","close.com","keap","infusionsoft"]},"Zendesk / Ticketing":{"aliases":["zendesk","freshdesk","gorgias","intercom","ticketing"]},"Slack":{"aliases":["slack"]},"Calendar Management":{"aliases":["calendar management","scheduling","appointment scheduling","calendly"]},"Email Management":{"aliases":["email management","inbox management","inbox zero"]},"HTML/CSS":{"aliases":["html","css","html5","css3","tailwind","bootstrap"]},"JavaScript":{"aliases":["javascript","js","typescript","node.js","nodejs","jquery"]},"React":{"aliases":["react","react.js","reactjs","next.js","nextjs"]},"Vue / Angular":{"aliases":["vue","vue.js","angular"]},"PHP / Laravel":{"aliases":["php","laravel","codeigniter"]},"Python":{"aliases":["python","django","flask","fastapi","pandas"]},"SQL / Databases":{"aliases":["sql","mysql","postgresql","postgres","mongodb","database"]},"Cloud / DevOps":{"aliases":["aws","azure","gcp","docker","kubernetes","devops","ci/cd"]},"API Integration":{"aliases":["api","rest api","apis","webhooks","integration"]},"Google Analytics":{"aliases":["google analytics","ga4","google tag manager","gtm"]},"Funnels / Landing Pages":{"aliases":["clickfunnels","landing page","landing pages","sales funnel","funnels","kajabi","kartra"]},"English Communication":{"aliases":["english","excellent english","fluent english","communication skills","written communication","verbal communication"]},"Time Management":{"aliases":["time management","multitasking","detail-oriented","detail oriented","organized"]},"Leadership":{"aliases":["team lead","team leader","leadership","supervisor","manager"]}},"weak":["analytics","api","claude","database","developer","editing","english","integration","ios","js","manager","organized","research","sales","scheduling","ticketing","va","word"],"stop":["a","able","about","above","across","after","again","against","all","also","am","an","and","any","applicant","applicants","apply","are","as","at","based","be","because","been","before","being","below","between","both","but","by","can","candidate","candidates","could","day","days","did","do","does","doing","down","during","each","ensure","etc","experience","few","for","from","full","further","get","had","has","have","having","he","help","her","here","hers","herself","him","himself","hire","hiring","his","hour","hours","how","i","ideal","if","in","including","into","is","it","its","itself","job","just","long","looking","make","me","month","monthly","more","most","must","my","myself","need","needs","new","no","nor","not","now","of","off","on","once","one","only","or","other","our","ours","ourselves","out","over","own","part","per","please","plus","position","rate","required","requirements","role","salary","same","she","should","so","some","strong","such","team","term","than","that","the","their","theirs","them","themselves","then","there","these","they","this","those","through","time","to","too","under","until","up","us","use","using","very","was","we","week","weekly","well","were","what","when","where","which","while","who","whom","why","will","with","within","work","would","year","years","you","your","yours","yourself","yourselves"]};
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// ---------------- skills ----------------
+const SKILLS = VOCAB.skills, WEAK = new Set(VOCAB.weak), STOP = new Set(VOCAB.stop);
+const SOFT = new Set(["English Communication", "Time Management", "Leadership"]);
+const PATS = Object.entries(SKILLS).map(([name, info]) => [name, new RegExp('(?<![a-z0-9])(' + [...info.aliases].sort((a,b)=>b.length-a.length).map(reEsc).join('|') + ')(?![a-z0-9])', 'gi')]);
+function findSkills(text) {
+  const found = [];
+  for (const [name, pat] of PATS) {
+    const hits = [...text.matchAll(pat)].map(m => m[1].toLowerCase());
+    if (hits.some(h => !WEAK.has(h)) || hits.length >= 2) found.push([hits.length, name]);
+  }
+  return found.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
+function canonical(tag) {
+  const t = tag.toLowerCase().trim();
+  for (const [name, info] of Object.entries(SKILLS)) if (t === name.toLowerCase() || info.aliases.includes(t)) return name;
+  return findSkills(tag)[0] || null;
+}
+function profileOf(text) {
+  const skills = findSkills(text);
+  const years = [...text.matchAll(/(\d{1,2})\s*\+?\s*(?:years?|yrs?)/gi)].map(m => +m[1]);
+  const titles = skills.filter(s => SKILLS[s].title), others = skills.filter(s => !SKILLS[s].title);
+  return {skills, years: years.length ? Math.max(...years) : null, suggested: titles.concat(others).slice(0, 6)};
+}
+
+// ---------------- matcher ----------------
+const tokenize = t => (t.toLowerCase().match(/[a-z][a-z0-9+#.\-]{1,}/g) || []).filter(w => !STOP.has(w));
+const count = arr => { const m = new Map(); for (const w of arr) m.set(w, (m.get(w) || 0) + 1); return m; };
+class Matcher {
+  constructor(text, skills) {
+    this.lower = text.toLowerCase(); this.skills = new Set(skills);
+    this.tokens = count(tokenize(text)); this.df = new Map(); this.n = 1;
+    for (const t of this.tokens.keys()) this.df.set(t, 1);
+  }
+  fit(jobs) { for (const j of jobs) { for (const t of new Set(j._tok)) this.df.set(t, (this.df.get(t) || 0) + 1); this.n++; } this.a = this.tfidf(this.tokens); this.na = Math.hypot(...this.a.values()); }
+  tfidf(c) { const v = new Map(); for (const [t, k] of c) v.set(t, (1 + Math.log(k)) * Math.log((1 + this.n) / (1 + (this.df.get(t) || 0)))); return v; }
+  cosine(job) {
+    const b = this.tfidf(count(job._tok)); let dot = 0, nb = 0;
+    for (const [t, v] of b) { nb += v * v; const av = this.a.get(t); if (av) dot += av * v; }
+    return this.na && nb ? dot / (this.na * Math.sqrt(nb)) : 0;
+  }
+  has(tag) {
+    const c = canonical(tag);
+    if (c && this.skills.has(c)) return 1;
+    const words = tokenize(tag).filter(w => w.length > 2);
+    if (!words.length) return 0;
+    if (this.lower.includes(tag.toLowerCase())) return 1;
+    const present = words.filter(w => new RegExp('(?<![a-z])' + reEsc(w)).test(this.lower)).length;
+    if (present === words.length) return 0.75;
+    return present / words.length >= 0.5 ? 0.5 : 0;
+  }
+  score(job) {
+    const req = new Map();
+    for (const t of (job.skills && job.skills.length ? job.skills : job.tags || [])) req.set(t, 2);
+    const tagCanon = new Set([...req.keys()].map(canonical));
+    for (const s of job._skills) if (!req.has(s) && !tagCanon.has(canonical(s))) req.set(s, SOFT.has(s) ? 0.4 : 1);
+    const matched = [], partial = [], missing = []; let got = 0, total = 0;
+    for (const [name, w] of req) {
+      const h = this.skills.has(name) ? 1 : this.has(name);
+      got += h * w; total += w;
+      (h >= 0.75 ? matched : h > 0 ? partial : missing).push(name);
+    }
+    const sk = total ? got / total : 0, tx = Math.min(this.cosine(job) / 0.25, 1);
+    const ti = findSkills(job.title).some(s => this.skills.has(s)) ? 1 : 0;
+    const score = 100 * (0.55 * sk + 0.30 * tx + 0.15 * ti);
+    return {score, label: score >= 65 ? 'Strong match' : score >= 45 ? 'Close match' : 'Weak match', sk: Math.round(sk * 100), tx: Math.round(tx * 100), ti: !!ti, matched, partial, missing};
+  }
+}
+
+// ---------------- cover letters ----------------
+const STRONG = /subject line|in (?:the|your) subject|start your (?:application|message|email|reply|cover letter)|begin your (?:application|message|email)|first (?:line|word)s? of your|(?:include|use|type|write|mention|put) the (?:word|phrase|code)s?\b|code ?word|secret word|keyword .{0,20}application|so (?:we|i) know you(?:'ve| have)? read|if you(?:'ve| have) read this|read (?:the|this) (?:whole|full|entire) (?:post|ad|job)|(?:won't|will not|wont) (?:be )?(?:open|read|consider)|not be (?:considered|read|reviewed)|automatically (?:rejected|disqualified|ignored)|\bloom\b|screening questions?|answer (?:the|these|this|following)/i;
+const APPLY = /how to apply|to apply|application (?:process|instructions|requirements)|when (?:you )?apply|apply(?:ing)? (?:now|here|below)/i;
+const WEAKI = /\bvideo\b|voice (?:note|recording|message)|record (?:a|yourself)|portfolio|sample|resume|\bcv\b|attach|send|include|link|questions?|\?$/i;
+function lines(text) {
+  const merged = [];
+  for (let raw of text.split(/\r?\n/)) {
+    raw = raw.replace(/^[\s\-•*>]+|[\s\-•*>]+$/g, '');
+    if (!raw) continue;
+    if (merged.length && (/^[a-z0-9"“'”.,)]/.test(raw) || (!/[.!?:]$/.test(merged[merged.length - 1]) && /^[a-z"“]/.test(raw)))) merged[merged.length - 1] += ' ' + raw;
+    else merged.push(raw);
+  }
+  return merged.flatMap(m => m.split(/(?<=[.!])\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean));
+}
+function findInstructions(desc) {
+  const found = []; let inApply = false;
+  for (let line of lines(desc || '')) {
+    if (APPLY.test(line)) inApply = true;
+    if (STRONG.test(line) || (inApply && WEAKI.test(line) && line.length < 300)) {
+      line = line.replace(/\s+\d{1,2}\.$/, '');
+      if (!found.includes(line) && line.length > 8) found.push(line);
+    }
+  }
+  return found.slice(0, 8);
+}
+function nameOf(text) {
+  for (let l of text.split(/\r?\n/)) {
+    l = l.trim(); if (!l) continue;
+    if (l.split(/\s+/).length <= 4 && !/[\d@:/|]/.test(l)) return l === l.toUpperCase() ? l.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : l;
+    break;
+  }
+  return '[Your Name]';
+}
+const joinAnd = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function quickDraft(text, prof, job, m, ins) {
+  const name = nameOf(text), title = job.title.trim();
+  const matched = m.matched.filter(s => !['English Communication', 'Time Management'].includes(s)).slice(0, 4);
+  const missing = m.missing.filter(s => !['English Communication', 'Time Management', 'Leadership'].includes(s));
+  const roles = findSkills(title).filter(s => prof.skills.includes(s));
+  const exp = prof.years ? `${prof.years} years of experience` : 'hands-on experience';
+  const role = roles[0] || prof.skills[0] || 'remote support';
+  const p = ['Hi,', `I'm applying for your ${title} role. I have ${exp} in ${role.toLowerCase()}, and your post lines up closely with the work I already do.`];
+  if (matched.length) p.push(`You mentioned needing ${joinAnd(matched)}. These are things I use day to day. [Add one specific result here, e.g. "I grew a client's Instagram by 40% in six months."]`);
+  if (missing.length) p.push(`I haven't used ${missing[0]} professionally yet, but I pick up new tools quickly and I'm happy to learn it on my own time before starting.`);
+  const hrs = String(job.hours || '').trim();
+  p.push(`${/^\d/.test(hrs) ? `I can commit to ${hrs} hours a week` : "I'm available to start right away"}, and I'd be glad to do a short test task or call so you can see how I work.`);
+  p.push(`Thank you for your time,\n${name}`);
+  let subject = `Application for ${title} – ${name}`;
+  for (const i of ins) {
+    let q = [...i.matchAll(/["“*]+([^"”*]{2,60})["”*]+/g)].map(x => x[1]);
+    if (!q.length) q = [...i.matchAll(/(?:words?|phrase|code)\s+([A-Z][A-Z0-9][A-Z0-9 &\-]{1,40}?)\s+(?:in|at|as|to)\b/g)].map(x => x[1]);
+    if (!q.length) continue;
+    const code = q[0].replace(/\(?\byour name\b\)?/gi, name).trim();
+    const wantsName = /\bname\b/i.test(i) && !code.includes(name);
+    if (/subject/i.test(i)) subject = wantsName ? `${code} – ${name}` : code.includes(name) ? code : `${code} – ${title} – ${name}`;
+    else if (/start|begin|first line/i.test(i)) p[0] = `${code}\n\n${p[0]}`;
+  }
+  return `Subject: ${subject}\n\n` + p.join('\n\n');
+}
+function aiRequest(text, job, m, ins) {
+  const must = ins.length ? ins.map(i => '- ' + i).join('\n') : '- None spotted. Double-check the post yourself.';
+  return `Please write a cover letter for me to apply to this job on OnlineJobs.ph.
+
+WHAT I NEED
+- A subject line, then the message. Plain text, ready to paste into the OnlineJobs.ph message box.
+- 150 to 250 words. Employers here skim dozens of applications, so the first two sentences must show I'm a fit for THIS job.
+- Follow every application instruction in the post exactly (subject-line words, code words, questions to answer). Missing one usually means the application is never read. If the post asks for something I must make myself (a video, a Loom, a test task, a portfolio link), add a short note to me AFTER the letter listing what to prepare, and leave a clear [placeholder] in the letter.
+- Use the post's own words for the skills it asks for, but only claim what my resume supports. Never invent jobs, numbers or tools.
+- If I'm missing something they want, address it briefly and honestly (related experience, or that I'm learning it). Don't apologise.
+- Mention one concrete result from my resume if there is one.
+- Warm, confident and professional. Short paragraphs. No clichés like "I am writing to express my interest", and no long dashes.
+- End by offering a short call or test task.
+
+INSTRUCTIONS I SPOTTED IN THE POST (please verify against the full post below)
+${must}
+
+SKILLS MY RESUME MATCHES: ${m.matched.join(', ') || 'not sure'}
+SKILLS I MAY BE MISSING: ${m.missing.join(', ') || 'none spotted'}
+
+=== JOB POST: ${job.title} ===
+Type: ${job.type || ''} | Pay: ${job.salary || ''} | Hours/week: ${job.hours || ''}
+${job.description || ''}
+
+=== MY RESUME ===
+${text.trim()}
+`;
+}
+
+// ---------------- resume reading ----------------
+const loadScript = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('Could not load a helper. Check your internet and try again.')); document.head.appendChild(s); });
+async function readFile(f) {
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (ext === 'pdf') {
+    if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise;
+    let out = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const c = await (await pdf.getPage(i)).getTextContent();
+      let line = '', lastY = null;
+      for (const it of c.items) { const y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) { out.push(line); line = ''; } line += it.str + (it.hasEOL ? '\n' : ''); lastY = y; }
+      out.push(line);
+    }
+    return out.join('\n');
+  }
+  if (ext === 'docx') {
+    if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+    return (await mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()})).value;
+  }
+  if (['txt', 'md'].includes(ext)) return await f.text();
+  throw new Error('Please choose a PDF, Word (.docx) or text file.');
+}
+
+// ---------------- data ----------------
+let JOBS = null, UPDATED = '';
+const ageOf = s => { const t = Date.parse(String(s).replace(' ', 'T') + 'Z'); if (!t) return ''; const h = Math.floor((Date.now() - t) / 36e5); return h < 1 ? 'just now' : h < 48 ? `${h} hour${h === 1 ? '' : 's'} ago` : `${Math.floor(h / 24)} days ago`; };
+fetch('jobs.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  JOBS = d.jobs.map(j => ({...j, _t: Date.parse(String(j.posted_utc).replace(' ', 'T') + 'Z') || Date.now(), _tok: tokenize(j.title + ' ' + j.description), _skills: findSkills(j.title + '\n' + j.description), _lower: (j.title + ' ' + (j.tags || []).join(' ') + ' ' + (j.skills || []).join(' ') + ' ' + j.description).toLowerCase()}));
+  UPDATED = d.updated;
+  $('dstatus').textContent = `${JOBS.length.toLocaleString()} recent postings ready · updated ${ageOf(d.updated)}`;
+  renderChips();
+}).catch(() => { $('dstatus').textContent = 'Could not load the job postings. Please refresh the page in a minute.'; });
+
+// ---------------- form ----------------
+let text = store.get('ojm_text') || '', prof = text ? profileOf(text) : null, keywords = [];
+try { keywords = JSON.parse(store.get('ojm_kw') || '[]'); } catch (e) {}
+function renderChips() {
+  document.querySelectorAll('#chips .chip').forEach(c => c.remove());
+  keywords.forEach((k, i) => {
+    const c = document.createElement('span'); c.className = 'chip'; c.textContent = k;
+    const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + k);
+    x.onclick = e => { e.stopPropagation(); keywords.splice(i, 1); saveKw(); renderChips(); };
+    c.appendChild(x); $('chips').insertBefore(c, $('kw'));
+  });
+  $('go').disabled = !(text && JOBS);
+}
+const saveKw = () => store.set('ojm_kw', JSON.stringify(keywords));
+function addKw() { const v = $('kw').value.replace(/,/g, ' ').trim(); if (v && !keywords.includes(v) && keywords.length < 8) { keywords.push(v); saveKw(); renderChips(); } $('kw').value = ''; }
+$('kw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addKw(); } else if (e.key === 'Backspace' && !$('kw').value && keywords.length) { keywords.pop(); saveKw(); renderChips(); } });
+$('kw').addEventListener('blur', addKw);
+$('chips').onclick = () => $('kw').focus();
+function showResume(name) {
+  $('drop').classList.add('hidden'); $('file').classList.remove('hidden'); $('fname').textContent = '📄 ' + name;
+  $('skills').textContent = prof.skills.length ? 'Skills we found: ' + prof.skills.join(', ') : 'We could not spot specific skills. Add search words below.';
+  renderChips();
+}
+async function upload(f) {
+  $('rerr').classList.add('hidden');
+  const b = $('drop').querySelector('b'); b.textContent = 'Reading your resume…';
+  try {
+    const t = (await readFile(f)).trim();
+    if (t.length < 50) throw new Error("We couldn't read text from that file. If it's a scanned PDF, save your resume as a Word file and try that.");
+    text = t.slice(0, 60000); prof = profileOf(text);
+    store.set('ojm_text', text); store.set('ojm_name', f.name);
+    keywords = prof.suggested.slice(0, 3); saveKw(); showResume(f.name);
+  } catch (e) { $('rerr').textContent = e.message || 'Could not read that file.'; $('rerr').classList.remove('hidden'); }
+  b.textContent = 'Tap to choose your resume';
+}
+$('drop').onclick = $('change').onclick = () => $('picker').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('picker').click(); } };
+$('picker').onchange = e => { e.target.files[0] && upload(e.target.files[0]); e.target.value = ''; };
+['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]));
+$('hours').value = store.get('ojm_hours') || '48';
+$('hours').onchange = () => store.set('ojm_hours', $('hours').value);
+$('forget').onclick = () => { ['ojm_text', 'ojm_name', 'ojm_kw'].forEach(store.del); location.reload(); };
+if (text) showResume(store.get('ojm_name') || 'Your resume');
+
+// ---------------- results ----------------
+let ROWS = [], shown = 0;
+$('go').onclick = () => {
+  addKw();
+  const since = Date.now() - (+$('hours').value) * 36e5;
+  const kws = keywords.map(k => ({k: k.toLowerCase(), c: canonical(k), w: tokenize(k).filter(w => w.length > 2)}));
+  const hit = (j, q) => j._lower.includes(q.k) || (q.c && (j._skills.includes(q.c) || (j.skills || j.tags || []).some(t => canonical(t) === q.c))) || (q.w.length > 1 && q.w.every(w => j._lower.includes(w)));
+  const pool = JOBS.filter(j => j._t >= since && (!kws.length || kws.some(q => hit(j, q))));
+  const m = new Matcher(text, prof.skills); m.fit(pool);
+  ROWS = pool.map(j => ({j, m: m.score(j)})).sort((a, b) => b.m.score - a.m.score);
+  $('form').classList.add('hidden'); $('results').classList.remove('hidden');
+  $('rtitle').textContent = `${ROWS.filter(r => r.m.score >= 65).length} strong and ${ROWS.filter(r => r.m.score >= 45 && r.m.score < 65).length} close matches`;
+  $('rsub').textContent = `Out of ${pool.length} postings from the ${$('hours').selectedOptions[0].text.toLowerCase()} that mention ${keywords.length ? keywords.join(', ') : 'anything'}. Best matches first.`;
+  shown = 0; $('list').innerHTML = ''; more(); window.scrollTo(0, 0);
+};
+function visible() { const min = +$('min').value; return ROWS.filter(r => r.m.score >= min); }
+function more() {
+  const rows = visible().slice(shown, shown + 30); shown += rows.length;
+  $('list').insertAdjacentHTML('beforeend', rows.map(card).join('') || (shown ? '' : '<p>No postings at this score. Lower the minimum score, add search words, or pick a longer time window.</p>'));
+  $('more').classList.toggle('hidden', shown >= visible().length);
+}
+$('more').onclick = more;
+$('min').oninput = () => { $('mv').textContent = $('min').value; shown = 0; $('list').innerHTML = ''; more(); };
+$('back').onclick = () => { $('results').classList.add('hidden'); $('form').classList.remove('hidden'); };
+const tags = (a, c) => a.map(x => `<span class="tag ${c}">${esc(x)}</span>`).join('');
+function card({j, m}, i) {
+  const color = m.score >= 65 ? 'var(--okt)' : m.score >= 45 ? 'var(--partt)' : 'var(--muted)';
+  const hrs = /^\d/.test(String(j.hours || '').trim()) ? j.hours + ' hrs/wk' : 'hours not stated';
+  const warn = findInstructions(j.description).length ? '<p class="warn">⚠ This employer gave specific application instructions. Open <b>Cover letter</b> to see them.</p>' : '';
+  const url = /^https:\/\/www\.onlinejobs\.ph\//.test(j.url) ? j.url : '#';
+  return `<article class="card"><div class="score" style="--c:${color}"><b>${Math.round(m.score)}</b><small>${m.label}</small></div><div class="body">
+  <h3><a href="${esc(url)}" target="_blank" rel="noopener">${esc(j.title)}</a></h3>
+  <p class="meta">${esc(j.type || '')} · ${esc(j.salary || 'pay not stated')} · ${esc(hrs)} · posted ${esc(ageOf(j.posted_utc))}</p>
+  <p class="why">Skills ${m.sk}% · Description similarity ${m.tx}% · ${m.ti ? 'Title fits your background' : 'Title is outside your listed roles'}</p>
+  ${warn}<div>${tags(m.matched, 'ok')}${tags(m.partial, 'part')}${tags(m.missing, 'miss')}</div>
+  <button class="cl" data-url="${esc(j.url)}">✍️ Cover letter</button>
+  <details><summary>Description</summary><p class="desc">${esc((j.description || '').slice(0, 1500))}${(j.description || '').length > 1500 ? '…' : ''}</p></details></div></article>`;
+}
+$('list').addEventListener('click', e => { const b = e.target.closest('.cl'); if (b) openLetter(b.dataset.url); });
+
+async function copy(t, btn) {
+  try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  const o = btn.textContent; btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = o, 2000);
+}
+function openLetter(url) {
+  const r = ROWS.find(x => x.j.url === url); if (!r) return;
+  const {j, m} = r, ins = findInstructions(j.description);
+  const must = ins.length ? `<div class="must"><b>⚠ The employer asks for these. Follow them exactly or your application may not be read:</b><ul>${ins.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : '<div class="must">No special instructions spotted, but skim the post once to be sure.</div>';
+  $('mbody').innerHTML = `<h2 id="mtitle">${esc(j.title)}</h2><a href="${esc(/^https:\/\//.test(j.url) ? j.url : '#')}" target="_blank" rel="noopener">Open the job post ↗</a>
+  <h3>1. Read this first</h3>${must}
+  <h3>2. Get a tailored letter from Claude (free)</h3>
+  <ol class="steps"><li>Tap <b>Copy request</b>. It already has the job post, your resume and these instructions in it.</li>
+  <li>Tap <b>Open claude.ai</b>, sign in (a free account is fine), paste and send.</li>
+  <li>Read the letter, fix anything that isn't true, then paste it into your OnlineJobs.ph application.</li></ol>
+  <button class="btn" id="cp">📋 Copy request</button><a class="btn alt" href="https://claude.ai/new" target="_blank" rel="noopener">Open claude.ai ↗</a>
+  <h3>3. Or start from this quick draft</h3>
+  <p class="hint" style="margin:0 0 6px">A simple starting point. Fill in the [brackets] and make it personal before sending.</p>
+  <textarea id="draft" aria-label="Cover letter draft"></textarea>
+  <button class="btn alt" id="cd">📋 Copy draft</button>`;
+  $('draft').value = quickDraft(text, prof, j, m, ins);
+  $('cp').onclick = e => copy(aiRequest(text, j, m, ins), e.target);
+  $('cd').onclick = e => copy($('draft').value, e.target);
+  $('modal').classList.remove('hidden'); $('mx').focus();
+}
+const close = () => $('modal').classList.add('hidden');
+$('mx').onclick = close;
+$('modal').onclick = e => { if (e.target.id === 'modal') close(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+}
+</script>
+</body></html>
