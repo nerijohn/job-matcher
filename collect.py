@@ -24,8 +24,12 @@ HEADERS = {
 OUT = Path(__file__).resolve().parent / "docs" / "jobs.json"
 KEEP_HOURS = 72
 DELAY = 5.0
-MAX_DETAILS = 150          # full posts read per run; the rest wait for the next run
-MAX_MINUTES = 20           # stop early so a run never overlaps the next one
+MAX_DETAILS = 150          # newest unread posts read before rechecking older ones
+MAX_MINUTES = 40           # stop early so a run never overlaps the next one
+GONE = "GONE"              # the job page says the post was deleted or closed
+CLOSED_TITLE = re.compile(r"^\W*(?:closed|filled|position filled|no longer (?:hiring|accepting|available)|hiring closed|job closed)\b(?=\s+[-–—:|!.*]|[–—:|!.*]|\s*$)"
+                          r"|[\[(]\s*(?:closed|filled|no longer (?:hiring|accepting))\s*[\])]"
+                          r"|\b(?:closed|filled)\W*$", re.I)
 BACKFILL = ["virtual assistant", "customer service", "social media", "data entry", "bookkeeping",
             "sales", "appointment setter", "graphic design", "video editor", "web developer",
             "seo", "email marketing", "project manager", "content writer", "lead generation"]
@@ -50,7 +54,11 @@ def get(url):
                     return None
                 time.sleep(30 * (attempt + 1))
                 continue
+            if r.status_code in (404, 410):
+                return GONE
             r.raise_for_status()
+            if "Job No Longer Posted" in r.text or "Job Unavailable" in r.text:
+                return GONE
             return r.text
         except requests.RequestException as e:
             _last[0] = time.time()
@@ -156,6 +164,14 @@ def main():
         old = {}
     for j in old.values():
         j["posted_utc"] = _utc(j.get("posted_utc"))
+    now_s = now.strftime("%Y-%m-%d %H:%M:%S")
+    closed = 0
+
+    def drop(j, why):
+        nonlocal closed
+        old.pop(j["url"], None)
+        closed += 1
+        print(f"  removed ({why}): {j.get('title', '')[:70]}", flush=True)
 
     found = 0
     keywords = [""] + (BACKFILL if len(old) < 1500 else [])
@@ -167,6 +183,7 @@ def main():
             if s["url"] not in old:
                 old[s["url"]] = s
                 found += 1
+            old[s["url"]]["checked"] = now_s   # still listed, so still open
         if time.time() - started > MAX_MINUTES * 60 / 2:
             break
     print(f"{found} new postings found; {len(old)} in window", flush=True)
@@ -174,21 +191,34 @@ def main():
         print("Nothing could be read. The site may be blocking this server.", flush=True)
         sys.exit(1)
 
-    todo = sorted((j for j in old.values() if not j.get("full")), key=lambda j: j["posted_utc"] or now, reverse=True)
-    done = 0
-    for j in todo[:MAX_DETAILS]:
+    # Read each post: unread ones first (newest first), then the least recently
+    # checked, until time runs out. A deleted post is removed from the list.
+    unread = sorted((j for j in old.values() if not j.get("full")), key=lambda j: j["posted_utc"] or now, reverse=True)
+    stale = sorted((j for j in old.values() if j.get("full")), key=lambda j: j.get("checked", ""))
+    done = rechecked = 0
+    for j in unread[:MAX_DETAILS] + stale + unread[MAX_DETAILS:]:
         if time.time() - started > MAX_MINUTES * 60:
             break
+        if j.get("full") and j.get("checked", "")[:13] == now_s[:13]:
+            continue
         html = get(j["url"])
+        if html == GONE:
+            drop(j, "post deleted")
+            continue
         if not html:
             continue
-        d = parse_job(html)
-        for k, v in d.items():
+        rechecked += bool(j.get("full"))
+        done += not j.get("full")
+        for k, v in parse_job(html).items():
             if v:
                 j[k] = v
         j["full"] = True
-        done += 1
-    print(f"read {done} full posts; {len(todo) - done} still waiting", flush=True)
+        j["checked"] = now_s
+    waiting = sum(1 for j in old.values() if not j.get("full"))
+    for j in list(old.values()):
+        if CLOSED_TITLE.search(j.get("title", "")):
+            drop(j, "marked closed")
+    print(f"read {done} new posts, rechecked {rechecked} older posts, {waiting} still waiting; removed {closed} closed posts", flush=True)
 
     jobs = [j for j in old.values() if not j["posted_utc"] or j["posted_utc"] >= since]
     jobs.sort(key=lambda j: j["posted_utc"] or now, reverse=True)
