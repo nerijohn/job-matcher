@@ -2,11 +2,12 @@ name: Collect new jobs
 
 on:
   schedule:
-    - cron: "17 * * * *"   # every hour
-  workflow_dispatch:        # "Run workflow" button
+    - cron: "17 * * * *"   # every hour (backup; GitHub sometimes skips these)
+  workflow_dispatch:        # "Run workflow" button, and each run queues the next
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: collect
@@ -31,3 +32,10 @@ jobs:
           git diff --cached --quiet || git commit -m "Update job postings"
           git pull --rebase --autostash || true
           git push
+      - name: Queue the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 600
+          gh workflow run collect.yml --ref main
